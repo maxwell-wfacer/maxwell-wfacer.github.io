@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maxwell James | The Unifier</title>
+    <style>
+        /* --- IMPORTS & VARS --- */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap');
+
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-purple: #bc13fe;
+            --dark-bg: #050505;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(0, 243, 255, 0.2);
+            --text-main: #e0e0e0;
+        }
+
+        /* --- RESET & BASE --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-main);
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- BACKGROUND CANVAS --- */
+        #field-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.4;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1, h2, h3 { font-family: 'Orbitron', sans-serif; text-transform: uppercase; }
+        
+        .glitch {
+            position: relative;
+            color: white;
+            font-size: 4rem;
+            font-weight: 900;
+            letter-spacing: 5px;
+            text-shadow: 2px 2px var(--neon-purple), -2px -2px var(--neon-blue);
+        }
+
+        span.highlight { color: var(--neon-blue); }
+        span.highlight-p { color: var(--neon-purple); }
+
+        /* --- LAYOUT --- */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(5, 5, 5, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo { font-size: 1.5rem; font-weight: bold; letter-spacing: 2px; }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            padding-left: 10%;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            max-width: 600px;
+            margin-top: 20px;
+            border-left: 3px solid var(--neon-blue);
+            padding-left: 20px;
+        }
+
+        /* --- SECTIONS --- */
+        section { padding: 100px 0; }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+            border-bottom: 1px solid var(--border);
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+
+        /* --- CARDS (Glassmorphism) --- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            padding: 30px;
+            border-radius: 5px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 2px; height: 100%;
+            background: linear-gradient(to bottom, var(--neon-blue), var(--neon-purple));
+        }
+
+        .equation {
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+            font-size: 1.8rem;
+            margin: 20px 0;
+            color: var(--neon-blue);
+            text-align: center;
+        }
+
+        /* --- TIMELINE --- */
+        .timeline-item {
+            display: flex;
+            margin-bottom: 40px;
+            align-items: center;
+        }
+
+        .year {
+            font-family: 'Orbitron';
+            font-size: 2rem;
+            color: var(--neon-purple);
+            margin-right: 30px;
+            min-width: 120px;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            text-align: center;
+            padding: 50px;
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* --- UTILS --- */
+        @media (max-width: 768px) {
+            .glitch { font-size: 2.5rem; }
+            .hero { padding-left: 5%; }
+            header { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="field-canvas"></canvas>
+
+    <header>
+        <div class="logo">M.J.<span class="highlight">SYSTEMS</span></div>
+        <nav>
+            <span style="color: var(--neon-blue); font-size: 0.8rem;">EST. 1831 // SIMULATION ACTIVE</span>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1 class="glitch">MAXWELL<br>JAMES</h1>
+        <p>Architect of the Electromagnetic Spectrum. <br>
+        The man who translated the physical universe into <span class="highlight">mathematical prophecy</span>.</p>
+    </section>
+
+    <section class="container">
+        <h2 class="section-title">Universal <span class="highlight">Source Code</span></h2>
+        <div class="grid">
+            <div class="card">
+                <h3>Gauss's Law</h3>
+                <div class="equation">∇ · E = ρ / ε₀</div>
+                <p>Electric charges act as sources for electric fields. The foundation of static energy.</p>
+            </div>
+            <div class="card">
+                <h3>Magnetic Monopoles</h3>
+                <div class="equation">∇ · B = 0</div>
+                <p>Magnetic field lines act as continuous loops. There are no magnetic charges; only flow.</p>
+            </div>
+            <div class="card">
+                <h3>Faraday's Law</h3>
+                <div class="equation">∇ × E = -∂B / ∂t</div>
+                <p>A changing magnetic field induces an electric field. The birth of power generation.</p>
+            </div>
+            <div class="card">
+                <h3>Ampère-Maxwell</h3>
+                <div class="equation">∇ × B = μ₀(J + ε₀∂E/∂t)</div>
+                <p>The prediction that light is an electromagnetic wave. The unification of optics and electricity.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="container">
+        <h2 class="section-title">Legacy <span class="highlight-p">Modules</span></h2>
+        <div class="grid">
+            <div class="card">
+                <h3>01. The RGB Protocol</h3>
+                <p>Before screens, there was Maxwell. In 1861, he projected the first durable color photograph (Tartan Ribbon), establishing the additive color theory that powers every pixel on this screen today.</p>
+            </div>
+            <div class="card">
+                <h3>02. The Saturn Stability</h3>
+                <p>Using pure mathematics, he proved Saturn's rings were not solid, but composed of countless particles. Voyager probes confirmed his calculations 100 years later.</p>
+            </div>
+            <div class="card">
+                <h3>03. Maxwell's Demon</h3>
+                <p>A thought experiment challenging the Second Law of Thermodynamics. Could an intelligent being control entropy? A precursor to modern Information Theory.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="container">
+        <h2 class="section-title">Temporal <span class="highlight">Log</span></h2>
+        
+        <div class="timeline-item">
+            <div class="year">1831</div>
+            <div>
+                <h3>Initialization</h3>
+                <p>Born in Edinburgh, Scotland. Displayed exceptional mathematical aptitude early in the simulation.</p>
+            </div>
+        </div>
+
+        <div class="timeline-item">
+            <div class="year">1865</div>
+            <div>
+                <h3>The Dynamical Theory</h3>
+                <p>Published "A Dynamical Theory of the Electromagnetic Field." Proved light, electricity, and magnetism are the same force.</p>
+            </div>
+        </div>
+
+        <div class="timeline-item">
+            <div class="year">1879</div>
+            <div>
+                <h3>Upload Complete</h3>
+                <p>Passed away at age 48. His work laid the groundwork for Relativity and Quantum Mechanics.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>"The true logic of this world is in the calculus of probabilities."</p>
+        <br>
+        <p style="font-size: 0.7rem; color: #555;">BASED ON THE LIFE OF JAMES CLERK MAXWELL (1831–1879) | FUTURISTIC REINTERPRETATION</p>
+    </footer>
+
+    <script>
+        const canvas = document.getElementById('field-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let waves = [];
+
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Wave Object
+        class Wave {
+            constructor(y, color, speed, amplitude, wavelength) {
+                this.y = y;
+                this.color = color;
+                this.speed = speed;
+                this.amplitude = amplitude;
+                this.wavelength = wavelength;
+                this.offset = 0;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = 2;
+                
+                for (let x = 0; x < width; x++) {
+                    const y = this.y + Math.sin((x * this.wavelength) + this.offset) * this.amplitude;
+                    ctx.lineTo(x, y);
+                }
+                
+                ctx.stroke();
+                this.offset += this.speed;
+            }
+        }
+
+        // Initialize Waves representing E and B fields
+        function initWaves() {
+            // Electric Fields (Blue)
+            waves.push(new Wave(height * 0.3, 'rgba(0, 243, 255, 0.3)', 0.02, 50, 0.01));
+            waves.push(new Wave(height * 0.3, 'rgba(0, 243, 255, 0.1)', 0.03, 70, 0.005));
+            
+            // Magnetic Fields (Purple) - Perpendicular conceptualization
+            waves.push(new Wave(height * 0.7, 'rgba(188, 19, 254, 0.3)', 0.02, 50, 0.01));
+            waves.push(new Wave(height * 0.7, 'rgba(188, 19, 254, 0.1)', 0.025, 60, 0.008));
+        }
+
+        initWaves();
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            
+            // Connecting lines effect
+            if(Math.random() > 0.95) {
+                ctx.beginPath();
+                ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+                ctx.lineWidth = 1;
+                ctx.moveTo(Math.random() * width, 0);
+                ctx.lineTo(Math.random() * width, height);
+                ctx.stroke();
+            }
+
+            waves.forEach(wave => wave.draw());
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
